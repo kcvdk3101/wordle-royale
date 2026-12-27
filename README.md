@@ -4,6 +4,10 @@ A zero-dependency Wordle web game wrapped in a sunlit, tactile tabletop betting 
 
 **Play live:** https://kcvdk3101.github.io/wordle-royale/
 
+## Screenshot
+
+![Wordle Royale gameplay demo](assets/demo.gif)
+
 ## Features
 
 - Classic 5-letter Wordle rules (accurate duplicate-letter evaluation & keyboard state priority)

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Wordle Royale</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Open Single-Line Header -->
+    <header class="hud" aria-label="Player stats and controls">
+      <div class="brand">
+        <span class="brand-tile" aria-hidden="true">W</span>
+        <h1 class="brand-title">Wordle <em>Royale</em></h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-item stat-chips" title="Chip Bankroll" aria-label="Chip Bankroll">
+          <span class="stat-dot" aria-hidden="true"></span>
+          <span class="stat-label">Chips</span>
+          <span id="chips-value" class="stat-value">1,000</span>
+        </div>
+
+        <div id="streak-pill" class="stat-item stat-streak" title="Current Win Streak" aria-label="Current Win Streak">
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.5 2c.4 3.4-2.1 5.3-2.1 8.4 0 1.4 1 2.4 2.1 2.4s2-.9 2-2.4c0-.7-.2-1.5-.6-2.1 2.2 1.3 3.6 3.5 3.6 6a5.5 5.5 0 0 1-11 0c0-3.1 2.4-6 6-12.3z"/>
+            </svg>
+          </span>
+          <span class="stat-label">Streak</span>
+          <span id="streak-value" class="stat-value">0</span>
+        </div>
+
+        <div class="stat-item stat-best" title="Best Single Payout" aria-label="Best Single Payout">
+          <span class="stat-label">Best</span>
+          <span id="best-value" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="sound-toggle" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Toggle sound">
+          <span id="sound-icon" class="icon-svg" aria-hidden="true"></span>
+        </button>
+        <button id="rules-btn" class="icon-btn" type="button" aria-label="Rules and payouts" title="Rules &amp; payouts">
+          ?
+        </button>
+      </div>
+    </header>
+
+    <!-- Open Tactile Betting Bar -->
+    <section class="bet-strip" aria-label="Betting controls">
+      <div class="chip-rack" role="group" aria-label="Select bet amount">
+        <button class="chip chip-50" type="button" data-bet="50" aria-pressed="false">50</button>
+        <button class="chip chip-100" type="button" data-bet="100" aria-pressed="true">100</button>
+        <button class="chip chip-250" type="button" data-bet="250" aria-pressed="false">250</button>
+        <button id="all-in-btn" class="chip chip-all" type="button" data-bet="all" aria-pressed="false">ALL IN</button>
+      </div>
+
+      <div class="bet-status">
+        <div class="bet-readout">
+          <span class="bet-label">Bet</span>
+          <span id="bet-value" class="bet-amount">100</span>
+          <span id="bet-locked-badge" class="locked-badge hidden" title="Wager locked for this hand" aria-label="Locked">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+        </div>
+
+        <span class="bet-arrow" aria-hidden="true">&rarr;</span>
+
+        <div id="payout-cue" class="payout-cue" title="Potential payout if solved on the current row">
+          <span id="payout-cue-label" class="payout-cue-label">10&times;</span>
+          <span id="payout-cue-value" class="payout-cue-value">1,000</span>
+        </div>
+      </div>
+
+      <div class="table-actions">
+        <button id="reload-btn" class="action-btn reload-btn hidden" type="button">Reload +500</button>
+        <button id="new-hand-btn" class="action-btn new-hand-btn" type="button">New Hand</button>
+      </div>
+    </section>
+
+    <!-- Open Tabletop Board + Multiplier Column -->
+    <main class="board-stage">
+      <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+      <div id="board" class="board" role="grid" aria-label="Wordle game board"></div>
+    </main>
+
+    <!-- Tactile Ceramic Keyboard -->
+    <section id="keyboard" class="keyboard" aria-label="On-screen keyboard"></section>
+  </div>
+
+  <!-- Win / Loss Editorial Result Modal -->
+  <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div id="result-card" class="modal-card result-card">
+      <div id="result-badge" class="result-badge">Big Win</div>
+      <h2 id="result-title" class="result-title">You won!</h2>
+
+      <div class="word-reveal">
+        <span class="word-reveal-label">The word was</span>
+        <div id="result-word" class="word-reveal-tiles" aria-label="Secret word"></div>
+      </div>
+
+      <div class="payout-box">
+        <div class="payout-line">
+          <span>Wager</span>
+          <strong id="result-bet">100</strong>
+        </div>
+        <div class="payout-line">
+          <span>Multiplier</span>
+          <strong id="result-multiplier" class="accent-text">3&times;</strong>
+        </div>
+        <div class="payout-line payout-total">
+          <span id="result-payout-label">Payout</span>
+          <strong id="result-payout">+300</strong>
+        </div>
+        <div class="payout-line payout-bank">
+          <span>Bankroll</span>
+          <strong id="result-bankroll">1,200</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modal-reload-btn" class="primary-btn reload-modal-btn hidden" type="button">Reload +500 Chips</button>
+        <button id="modal-next-btn" class="primary-btn" type="button">Deal Next Hand</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules & Payouts Modal -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card rules-card">
+      <div class="modal-header">
+        <h2 id="rules-title" class="rules-title">How to play</h2>
+        <button id="rules-close-btn" class="icon-btn close-btn" type="button" aria-label="Close rules">&times;</button>
+      </div>
+
+      <p class="rules-intro">
+        Pick your chip wager, then guess the secret <strong>5-letter word</strong> in 6 tries.
+        Your bet locks on your first valid guess &mdash; solve earlier to win more.
+      </p>
+
+      <div class="legend-list">
+        <div class="legend-item">
+          <span class="mini-tile state-correct">R</span>
+          <span>Right letter, right spot</span>
+        </div>
+        <div class="legend-item">
+          <span class="mini-tile state-present">O</span>
+          <span>In the word, wrong spot</span>
+        </div>
+        <div class="legend-item">
+          <span class="mini-tile state-absent">X</span>
+          <span>Not in the word</span>
+        </div>
+      </div>
+
+      <div class="ladder-title">Row payouts</div>
+      <div class="payout-ladder">
+        <div class="ladder-row"><span>Row 1</span><strong>10&times;</strong></div>
+        <div class="ladder-row"><span>Row 2</span><strong>5&times;</strong></div>
+        <div class="ladder-row"><span>Row 3</span><strong>3&times;</strong></div>
+        <div class="ladder-row"><span>Row 4</span><strong>2&times;</strong></div>
+        <div class="ladder-row"><span>Row 5</span><strong>1.5&times;</strong></div>
+        <div class="ladder-row"><span>Row 6</span><strong>1.2&times;</strong></div>
+      </div>
+
+      <p class="rules-footnote">
+        Out of chips? Hit <strong>Reload +500</strong> to jump back in. Dealing a new hand mid-round forfeits the locked wager.
+      </p>
+    </div>
+  </div>
+
+  <script src="src/words.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/sound.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

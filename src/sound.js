@@ -52,7 +52,7 @@
     }
   }
 
-  // Crisp futuristic arcade chimes
+  // Crisp tactile ceramic & arcade chimes
   function playKey() {
     playTone({ freq: 680, endFreq: 520, duration: 0.036, type: 'triangle', gain: 0.04 });
   }
@@ -62,26 +62,37 @@
     playTone({ freq: 2350, endFreq: 2090, duration: 0.055, type: 'triangle', gain: 0.03, delay: 0.026 });
   }
 
-  function playFlip(status) {
+  function playHint() {
+    playTone({ freq: 880, endFreq: 1320, duration: 0.1, type: 'sine', gain: 0.055 });
+    playTone({ freq: 1320, endFreq: 1760, duration: 0.14, type: 'triangle', gain: 0.04, delay: 0.06 });
+  }
+
+  // Escalating pitch across a row — inspired by Balatro's reward juice
+  function playFlip(status, stepIndex = 0) {
+    const semitones = Math.max(0, Math.min(8, Number(stepIndex) || 0));
+    const factor = Math.pow(2, semitones / 12);
+
     if (status === 'correct') {
-      playTone({ freq: 784, endFreq: 1175, duration: 0.14, type: 'sine', gain: 0.072 });
-      playTone({ freq: 1568, duration: 0.12, type: 'triangle', gain: 0.038, delay: 0.045 });
+      playTone({ freq: 660 * factor, endFreq: 990 * factor, duration: 0.14, type: 'sine', gain: 0.072 });
+      playTone({ freq: 1320 * factor, duration: 0.12, type: 'triangle', gain: 0.036, delay: 0.045 });
     } else if (status === 'present') {
-      playTone({ freq: 523.25, endFreq: 659.25, duration: 0.11, type: 'triangle', gain: 0.055 });
+      playTone({ freq: 480 * factor, endFreq: 580 * factor, duration: 0.11, type: 'triangle', gain: 0.055 });
     } else {
-      playTone({ freq: 240, endFreq: 165, duration: 0.075, type: 'sine', gain: 0.04 });
+      playTone({ freq: 225, endFreq: 160, duration: 0.072, type: 'sine', gain: 0.038 });
     }
   }
 
-  function playWin() {
+  function playWin(streak = 1) {
+    const lift = Math.min(5, Math.max(0, (Number(streak) || 1) - 1));
+    const factor = Math.pow(2, lift / 12);
     const notes = [587.33, 739.99, 880, 1174.66, 1479.98, 1760];
     notes.forEach((freq, idx) => {
       playTone({
-        freq,
+        freq: freq * factor,
         duration: idx === notes.length - 1 ? 0.42 : 0.13,
         type: idx % 2 === 0 ? 'sine' : 'triangle',
         gain: 0.075,
-        delay: idx * 0.068,
+        delay: idx * 0.065,
       });
     });
   }
@@ -107,6 +118,7 @@
   return {
     playKey,
     playChip,
+    playHint,
     playFlip,
     playWin,
     playLose,

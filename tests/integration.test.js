@@ -52,6 +52,8 @@ describe('static server and asset integration', () => {
       { path: '/styles.css', type: 'text/css' },
       { path: '/src/words.js', type: 'application/javascript' },
       { path: '/src/daily.js', type: 'application/javascript' },
+      { path: '/src/meanings.js', type: 'application/javascript' },
+      { path: '/src/i18n.js', type: 'application/javascript' },
       { path: '/src/engine.js', type: 'application/javascript' },
       { path: '/src/sound.js', type: 'application/javascript' },
       { path: '/src/app.js', type: 'application/javascript' },

@@ -373,6 +373,25 @@ html, body {
   background: #f5efe4;
 }
 
+.lang-btn {
+  width: auto;
+  min-width: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--coral-lip);
+  background: #fff5f2;
+  border-color: rgba(255, 85, 51, 0.35);
+  box-shadow: 0 2.5px 0 rgba(255, 85, 51, 0.22);
+}
+
+.lang-btn:hover {
+  border-color: var(--coral);
+  color: var(--coral-lip);
+}
+
 /* Open Tactile Betting Bar */
 .bet-strip {
   display: flex;
@@ -1230,6 +1249,10 @@ html, body {
   gap: 5px;
 }
 
+.cal-legend em {
+  font-style: normal;
+}
+
 .cal-dot {
   width: 8px;
   height: 8px;
@@ -1436,6 +1459,39 @@ html, body {
   color: var(--ink);
   border-color: var(--coral);
   box-shadow: 0 3px 0 rgba(255, 85, 51, 0.25);
+}
+
+.word-meaning {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #f6f0e5;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.meaning-pos {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 1px solid var(--border-tile);
+  color: var(--stone-muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.meaning-text {
+  color: var(--ink);
 }
 
 .payout-box {
@@ -1721,6 +1777,132 @@ html, body {
   color: var(--stone-muted);
 }
 
+.tour-replay-btn {
+  margin-top: 12px;
+  height: 38px;
+  font-size: 13px;
+}
+
+/* 3-Step Interactive Spotlight Onboarding Tour */
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 71;
+  border-radius: 16px;
+  border: 2px solid var(--coral);
+  box-shadow: 0 0 0 9999px rgba(28, 25, 23, 0.52);
+  pointer-events: none;
+  transition: top 0.22s var(--ease-smooth), left 0.22s var(--ease-smooth), width 0.22s var(--ease-smooth), height 0.22s var(--ease-smooth);
+}
+
+.tour-card {
+  position: fixed;
+  z-index: 72;
+  width: min(344px, calc(100vw - 24px));
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: #fffdf8;
+  border: 2px solid var(--border-tile);
+  box-shadow: 0 22px 52px -14px rgba(28, 25, 23, 0.36), 0 5px 0 #ebe4d8;
+  text-align: left;
+  transition: top 0.16s var(--ease-smooth), left 0.16s var(--ease-smooth);
+}
+
+.tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.tour-step-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 85, 51, 0.13);
+  color: var(--coral-lip);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tour-skip-btn {
+  border: none;
+  background: transparent;
+  color: var(--stone-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tour-skip-btn:hover {
+  color: var(--ink);
+  background: #f3ede2;
+}
+
+.tour-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tour-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.tour-demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: #f6f0e5;
+}
+
+.tour-demo-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tour-demo-item .mini-tile {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+
+.tour-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-btn {
+  height: 38px;
+  font-size: 13px;
+  border-radius: 12px;
+}
+
 /* Mobile Responsive (390x844 etc.) */
 @media (max-width: 640px) {
   .app-shell {
@@ -1795,6 +1977,13 @@ html, body {
   .icon-btn {
     width: 30px;
     height: 30px;
+  }
+
+  .lang-btn {
+    width: auto;
+    min-width: 33px;
+    padding: 0 8px;
+    font-size: 11px;
   }
 
   .bet-strip {

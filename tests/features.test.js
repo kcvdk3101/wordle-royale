@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 
 const Words = require('../src/words');
 const Daily = require('../src/daily');
+const Meanings = require('../src/meanings');
+const I18n = require('../src/i18n');
 const {
   HARD_MODE_BONUS,
   DOUBLE_OR_NOTHING_ATTEMPTS,
@@ -318,5 +320,79 @@ describe('Multi-length (4, 5, 6 letters) and Daily auto-switch', () => {
     // Meta persists unlimitedWordLength
     const metaParsed = WordleGambleGame.parseMeta(JSON.stringify(game.exportMeta()));
     assert.equal(metaParsed.unlimitedWordLength, 6);
+  });
+});
+
+describe('Vietnamese meanings dictionary (100% answer coverage)', () => {
+  it('covers every curated 4-, 5-, and 6-letter answer word with valid POS and meaning', () => {
+    let total = 0;
+    for (const len of Words.SUPPORTED_LENGTHS) {
+      const list = Words.ANSWER_WORDS_BY_LENGTH[len];
+      total += list.length;
+      for (const word of list) {
+        const entry = Meanings.getMeaning(word);
+        assert.ok(entry, `Missing Vietnamese meaning for ${len}-letter word: ${word}`);
+        assert.equal(entry.word, word);
+        assert.ok(
+          Object.prototype.hasOwnProperty.call(Meanings.POS_LABELS_VI, entry.posCode),
+          `Invalid POS code "${entry.posCode}" for ${word}`
+        );
+        assert.ok(typeof entry.posVi === 'string' && entry.posVi.trim().length > 0, `Empty posVi for ${word}`);
+        assert.ok(
+          typeof entry.meaningVi === 'string' && entry.meaningVi.trim().length > 0,
+          `Empty meaningVi for ${word}`
+        );
+      }
+    }
+    assert.equal(total, 1622);
+    assert.equal(Object.keys(Meanings.MEANINGS).length, 1622);
+
+    // Case-insensitive lookup and unknown word handling
+    const lower = Meanings.getMeaning('royal');
+    assert.ok(lower && lower.word === 'ROYAL' && lower.meaningVi.length > 0);
+    assert.equal(Meanings.getMeaning('ZZZZZ'), null);
+    assert.equal(Meanings.getMeaning(''), null);
+  });
+});
+
+describe('Bilingual VI/EN i18n module and structured Hard Mode metadata', () => {
+  it('keeps full key parity between vi and en, interpolates params, and formats dates', () => {
+    assert.deepEqual(I18n.SUPPORTED_LANGS, ['vi', 'en']);
+    assert.equal(I18n.DEFAULT_LANG, 'vi');
+
+    const viKeys = Object.keys(I18n.STRINGS.vi).sort();
+    const enKeys = Object.keys(I18n.STRINGS.en).sort();
+    assert.deepEqual(viKeys, enKeys);
+
+    for (const key of viKeys) {
+      assert.ok(I18n.STRINGS.vi[key].trim().length > 0, `Empty vi string for ${key}`);
+      assert.ok(I18n.STRINGS.en[key].trim().length > 0, `Empty en string for ${key}`);
+    }
+
+    assert.ok(I18n.t('vi', 'hintBtn', { cost: 100 }).includes('100'));
+    assert.ok(I18n.t('en', 'hintBtn', { cost: 100 }).includes('100'));
+    assert.equal(I18n.getWeekdays('vi').length, 7);
+    assert.equal(I18n.getWeekdays('en').length, 7);
+    assert.equal(I18n.formatMonthLabel('vi', 2026, 11), 'Tháng 12 2026');
+    assert.equal(I18n.formatMonthLabel('en', 2026, 11), 'December 2026');
+  });
+
+  it('attaches structured position and include metadata on validateHardMode violations', () => {
+    const posViolation = validateHardMode('CRANE', [
+      { word: 'CORAL', evaluation: ['absent', 'correct', 'present', 'correct', 'correct'] },
+    ]);
+    assert.equal(posViolation.ok, false);
+    assert.equal(posViolation.error, 'HARD_MODE_REQUIRED');
+    assert.equal(posViolation.kind, 'position');
+    assert.equal(posViolation.position, 2);
+    assert.equal(posViolation.letter, 'O');
+
+    const incViolation = validateHardMode('SOLID', [
+      { word: 'CRANE', evaluation: ['absent', 'present', 'absent', 'absent', 'absent'] },
+    ]);
+    assert.equal(incViolation.ok, false);
+    assert.equal(incViolation.error, 'HARD_MODE_REQUIRED');
+    assert.equal(incViolation.kind, 'include');
+    assert.equal(incViolation.letter, 'R');
   });
 });

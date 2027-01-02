@@ -133,6 +133,9 @@
             return {
               ok: false,
               error: 'HARD_MODE_REQUIRED',
+              kind: 'position',
+              position: i + 1,
+              letter: pw[i],
               message: `Letter ${i + 1} must be ${pw[i]}`,
             };
           }
@@ -152,6 +155,8 @@
           return {
             ok: false,
             error: 'HARD_MODE_REQUIRED',
+            kind: 'include',
+            letter: ch,
             message: `Guess must include ${ch}`,
           };
         }

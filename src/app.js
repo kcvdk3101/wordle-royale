@@ -4,6 +4,8 @@
   const PROFILE_KEY = 'wordle_royale_profile_v1';
   const META_KEY = 'wordle_royale_meta_v1';
   const MUTE_KEY = 'wordle_royale_muted_v1';
+  const LANG_KEY = 'wordle_royale_lang_v1';
+  const ONBOARDED_KEY = 'wordle_royale_onboarded_v1';
   const FLIP_STAGGER_MS = 125;
   const FLIP_HALF_MS = 210;
   const FLIP_DURATION_MS = 420;
@@ -19,6 +21,8 @@
 
   const Words = window.WordleWords;
   const Daily = window.WordleDaily;
+  const Meanings = window.WordleMeanings;
+  const I18n = window.WordleI18n;
   const {
     WORD_LENGTH,
     MAX_ATTEMPTS,
@@ -34,17 +38,24 @@
   const modeLabelEl = document.getElementById('mode-label');
   const modeUnlimitedBtn = document.getElementById('mode-unlimited-btn');
   const unlimitedLabelEl = document.getElementById('unlimited-label');
+  const chipsLabelEl = document.getElementById('chips-label');
   const chipsValueEl = document.getElementById('chips-value');
   const streakPillEl = document.getElementById('streak-pill');
+  const streakLabelEl = document.getElementById('streak-label');
   const streakValueEl = document.getElementById('streak-value');
+  const langToggleBtn = document.getElementById('lang-toggle');
+  const betLabelEl = document.getElementById('bet-label');
   const betValueEl = document.getElementById('bet-value');
   const betLockedBadgeEl = document.getElementById('bet-locked-badge');
+  const payoutCueEl = document.getElementById('payout-cue');
   const payoutCueLabelEl = document.getElementById('payout-cue-label');
   const payoutCueValueEl = document.getElementById('payout-cue-value');
   const hardBadgeEl = document.getElementById('hard-badge');
   const chipRackEl = document.querySelector('.chip-rack');
+  const allInBtn = document.getElementById('all-in-btn');
   const doubleBannerEl = document.getElementById('double-banner');
   const lengthPickerEl = document.getElementById('length-picker');
+  const lenPrefixEl = document.getElementById('len-prefix');
   const lengthButtons = Array.from(document.querySelectorAll('.len-btn[data-length]'));
   const chipButtons = Array.from(document.querySelectorAll('.chip[data-bet]'));
   const hintBtn = document.getElementById('hint-btn');
@@ -61,22 +72,34 @@
 
   // Calendar Modal
   const calendarModal = document.getElementById('calendar-modal');
+  const calendarTitleEl = document.getElementById('calendar-title');
   const calendarCloseBtn = document.getElementById('calendar-close-btn');
   const calPrevBtn = document.getElementById('cal-prev-btn');
   const calNextBtn = document.getElementById('cal-next-btn');
   const calendarMonthLabelEl = document.getElementById('calendar-month-label');
+  const calWeekdaysEl = document.getElementById('cal-weekdays');
   const calendarGridEl = document.getElementById('calendar-grid');
+  const calWonLabelEl = document.getElementById('cal-won-label');
+  const calLostLabelEl = document.getElementById('cal-lost-label');
+  const calTodayLabelEl = document.getElementById('cal-today-label');
   const calTodayBtn = document.getElementById('cal-today-btn');
   const calUnlimitedBtn = document.getElementById('cal-unlimited-btn');
 
   // Stats Modal
   const statsModal = document.getElementById('stats-modal');
+  const statsTitleEl = document.getElementById('stats-title');
   const statsCloseBtn = document.getElementById('stats-close-btn');
   const statPlayedEl = document.getElementById('stat-played');
+  const statPlayedLabelEl = document.getElementById('stat-played-label');
   const statWinPctEl = document.getElementById('stat-win-pct');
+  const statWinPctLabelEl = document.getElementById('stat-win-pct-label');
   const statDailyStreakEl = document.getElementById('stat-daily-streak');
+  const statDailyStreakLabelEl = document.getElementById('stat-daily-streak-label');
   const statDailyMaxEl = document.getElementById('stat-daily-max');
+  const statDailyMaxLabelEl = document.getElementById('stat-daily-max-label');
+  const statBestPayoutLabelEl = document.getElementById('stat-best-payout-label');
   const statBestPayoutEl = document.getElementById('stat-best-payout');
+  const statDistLabelEl = document.getElementById('stat-dist-label');
   const statsDistributionEl = document.getElementById('stats-distribution');
 
   // Result Modal
@@ -84,11 +107,16 @@
   const resultCard = document.getElementById('result-card');
   const resultBadgeEl = document.getElementById('result-badge');
   const resultTitleEl = document.getElementById('result-title');
+  const resultWordLabelEl = document.getElementById('result-word-label');
   const resultWordEl = document.getElementById('result-word');
+  const resultMeaningEl = document.getElementById('result-meaning');
+  const resultWagerLabelEl = document.getElementById('result-wager-label');
   const resultBetEl = document.getElementById('result-bet');
+  const resultMultLabelEl = document.getElementById('result-mult-label');
   const resultMultiplierEl = document.getElementById('result-multiplier');
   const resultPayoutLabelEl = document.getElementById('result-payout-label');
   const resultPayoutEl = document.getElementById('result-payout');
+  const resultBankLabelEl = document.getElementById('result-bank-label');
   const resultBankrollEl = document.getElementById('result-bankroll');
   const modalShareBtn = document.getElementById('modal-share-btn');
   const modalDoubleBtn = document.getElementById('modal-double-btn');
@@ -97,12 +125,44 @@
 
   // Rules Modal
   const rulesModal = document.getElementById('rules-modal');
+  const rulesTitleEl = document.getElementById('rules-title');
   const rulesCloseBtn = document.getElementById('rules-close-btn');
+  const rulesIntroEl = document.getElementById('rules-intro');
+  const legendCorrectEl = document.getElementById('legend-correct');
+  const legendPresentEl = document.getElementById('legend-present');
+  const legendAbsentEl = document.getElementById('legend-absent');
+  const hardModeTitleEl = document.getElementById('hard-mode-title');
+  const hardModeDescEl = document.getElementById('hard-mode-desc');
   const hardModeToggle = document.getElementById('hard-mode-toggle');
+  const ladderTitleEl = document.getElementById('ladder-title');
   const rulesLadderEl = document.getElementById('rules-ladder');
+  const rulesFootnoteEl = document.getElementById('rules-footnote');
+  const replayTourBtn = document.getElementById('replay-tour-btn');
+
+  // Spotlight Tour
+  const tourOverlay = document.getElementById('tour-overlay');
+  const tourSpotlightEl = document.getElementById('tour-spotlight');
+  const tourCardEl = document.getElementById('tour-card');
+  const tourStepBadgeEl = document.getElementById('tour-step-badge');
+  const tourSkipBtn = document.getElementById('tour-skip-btn');
+  const tourTitleEl = document.getElementById('tour-title');
+  const tourDescEl = document.getElementById('tour-desc');
+  const tourDemoEl = document.getElementById('tour-demo');
+  const tourDemoCorrectEl = document.getElementById('tour-demo-correct');
+  const tourDemoPresentEl = document.getElementById('tour-demo-present');
+  const tourDemoAbsentEl = document.getElementById('tour-demo-absent');
+  const tourPrevBtn = document.getElementById('tour-prev-btn');
+  const tourNextBtn = document.getElementById('tour-next-btn');
+
+  const TOUR_STEPS = [
+    { selector: '.bet-strip', titleKey: 'tour1Title', descKey: 'tour1Desc', showDemo: false },
+    { selector: '#board', titleKey: 'tour2Title', descKey: 'tour2Desc', showDemo: true },
+    { selector: '.mode-switch', titleKey: 'tour3Title', descKey: 'tour3Desc', showDemo: false },
+  ];
 
   // State
   let game = null;
+  let currentLang = I18n.DEFAULT_LANG;
   let isRevealing = false;
   let displayedChips = 1000;
   let chipAnimFrame = null;
@@ -110,13 +170,51 @@
   let calYear = new Date().getFullYear();
   let calMonthIndex = new Date().getMonth();
   let lastWinAttempt = -1;
+  let tourStepIndex = 0;
+  let tourActive = false;
   const rowEls = [];
   const multEls = [];
   const tileMatrix = [];
   const keyEls = new Map();
 
+  function t(key, params) {
+    return I18n.t(currentLang, key, params);
+  }
+
   function formatNumber(n) {
     return Number(n).toLocaleString('en-US');
+  }
+
+  function loadLang() {
+    try {
+      return I18n.resolveLang(window.localStorage.getItem(LANG_KEY));
+    } catch {
+      return I18n.DEFAULT_LANG;
+    }
+  }
+
+  function saveLang(lang) {
+    try {
+      window.localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  function hasCompletedOnboarding() {
+    try {
+      return window.localStorage.getItem(ONBOARDED_KEY) === '1';
+    } catch {
+      return true;
+    }
+  }
+
+  function markOnboarded() {
+    try {
+      window.localStorage.setItem(ONBOARDED_KEY, '1');
+    } catch {
+      // Ignore storage failures
+    }
   }
 
   function loadProfile() {
@@ -160,8 +258,9 @@
     }
   }
 
-  function isAnyModalOpen() {
-    return !rulesModal.classList.contains('hidden')
+  function isAnyBlockingModalOpen() {
+    return tourActive
+      || !rulesModal.classList.contains('hidden')
       || !calendarModal.classList.contains('hidden')
       || !statsModal.classList.contains('hidden');
   }
@@ -233,11 +332,11 @@
         if (key === 'ENTER') {
           btn.classList.add('is-wide');
           btn.textContent = 'ENTER';
-          btn.setAttribute('aria-label', 'Submit guess');
+          btn.setAttribute('aria-label', t('enterAria'));
         } else if (key === 'BACKSPACE') {
           btn.classList.add('is-wide');
           btn.innerHTML = '&#9003;';
-          btn.setAttribute('aria-label', 'Delete letter');
+          btn.setAttribute('aria-label', t('backspaceAria'));
         } else {
           btn.textContent = key;
           btn.setAttribute('aria-label', key);
@@ -320,6 +419,94 @@
     chipAnimFrame = window.requestAnimationFrame(step);
   }
 
+  function applyStaticTranslations() {
+    document.documentElement.lang = currentLang;
+
+    // Header
+    langToggleBtn.textContent = currentLang.toUpperCase();
+    langToggleBtn.title = t('langSwitchTitle');
+    langToggleBtn.setAttribute('aria-label', t('langSwitchAria'));
+    modeCalendarBtn.title = t('calendarBtnTitle');
+    modeCalendarBtn.setAttribute('aria-label', t('calendarBtnTitle'));
+    modeUnlimitedBtn.title = t('unlimitedBtnTitle');
+    modeUnlimitedBtn.setAttribute('aria-label', t('unlimitedBtnTitle'));
+    chipsLabelEl.textContent = t('chipsLabel');
+    streakLabelEl.textContent = t('dailyStreakLabel');
+    streakPillEl.title = t('dailyStreakLabel');
+    statsBtn.title = t('statsBtnTitle');
+    statsBtn.setAttribute('aria-label', t('statsBtnTitle'));
+    rulesBtn.title = t('rulesBtnTitle');
+    rulesBtn.setAttribute('aria-label', t('rulesBtnTitle'));
+
+    // Betting strip static labels
+    allInBtn.textContent = t('allIn');
+    doubleBannerEl.textContent = t('doubleBanner');
+    lenPrefixEl.textContent = t('lettersLabel');
+    betLabelEl.textContent = t('betLabel');
+    betLockedBadgeEl.title = t('lockedTitle');
+    payoutCueEl.title = t('payoutTitle');
+    hardBadgeEl.textContent = t('hardBadge');
+    hardBadgeEl.title = t('hardBadgeTitle');
+    reloadBtn.textContent = t('reloadBtn');
+
+    // Keyboard aria-labels
+    const enterBtn = keyEls.get('ENTER');
+    const backBtn = keyEls.get('BACKSPACE');
+    if (enterBtn) enterBtn.setAttribute('aria-label', t('enterAria'));
+    if (backBtn) backBtn.setAttribute('aria-label', t('backspaceAria'));
+
+    // Calendar modal
+    calendarTitleEl.textContent = t('calTitle');
+    calendarCloseBtn.setAttribute('aria-label', t('calCloseAria'));
+    calPrevBtn.setAttribute('aria-label', t('calPrevAria'));
+    calNextBtn.setAttribute('aria-label', t('calNextAria'));
+    const weekdays = I18n.getWeekdays(currentLang);
+    calWeekdaysEl.innerHTML = weekdays.map((d) => `<span>${d}</span>`).join('');
+    calWonLabelEl.textContent = t('calWon');
+    calLostLabelEl.textContent = t('calLost');
+    calTodayLabelEl.textContent = t('calToday');
+    calTodayBtn.textContent = t('calTodayBtn');
+    calUnlimitedBtn.textContent = t('calUnlimitedBtn');
+
+    // Stats modal
+    statsTitleEl.textContent = t('statsTitle');
+    statsCloseBtn.setAttribute('aria-label', t('statsCloseAria'));
+    statPlayedLabelEl.textContent = t('statPlayed');
+    statWinPctLabelEl.textContent = t('statWinPct');
+    statDailyStreakLabelEl.textContent = t('statDailyStreak');
+    statDailyMaxLabelEl.textContent = t('statDailyMax');
+    statBestPayoutLabelEl.textContent = t('statBestPayout');
+    statDistLabelEl.textContent = t('statDistribution');
+
+    // Rules modal
+    rulesTitleEl.textContent = t('rulesTitle');
+    rulesCloseBtn.setAttribute('aria-label', t('rulesCloseAria'));
+    rulesIntroEl.innerHTML = t('rulesIntro');
+    legendCorrectEl.textContent = t('legendCorrect');
+    legendPresentEl.textContent = t('legendPresent');
+    legendAbsentEl.textContent = t('legendAbsent');
+    hardModeTitleEl.textContent = t('hardModeTitle');
+    hardModeDescEl.textContent = t('hardModeDesc');
+    ladderTitleEl.textContent = t('ladderTitle');
+    rulesFootnoteEl.innerHTML = t('rulesFootnote');
+    replayTourBtn.textContent = t('replayTourBtn');
+
+    // Result modal static labels
+    resultWordLabelEl.textContent = t('resultWordLabel');
+    resultWagerLabelEl.textContent = t('resultWager');
+    resultMultLabelEl.textContent = t('resultMultiplier');
+    resultBankLabelEl.textContent = t('resultBankroll');
+
+    // Spotlight tour static labels
+    tourSkipBtn.textContent = t('tourSkip');
+    tourPrevBtn.textContent = t('tourPrev');
+    tourDemoCorrectEl.textContent = t('tourDemoCorrect');
+    tourDemoPresentEl.textContent = t('tourDemoPresent');
+    tourDemoAbsentEl.textContent = t('tourDemoAbsent');
+
+    renderSoundToggle();
+  }
+
   function renderHud(animateChips = false) {
     if (animateChips) {
       animateChipsTo(game.chips);
@@ -343,12 +530,16 @@
 
     modeCalendarBtn.classList.toggle('is-active', isDailyActive);
     modeCalendarBtn.setAttribute('aria-pressed', String(isDailyActive));
-    modeLabelEl.textContent = isNarrow ? shortDate : `Daily \u00B7 ${shortDate}`;
+    modeLabelEl.textContent = isNarrow ? shortDate : t('modeDaily', { date: shortDate });
 
     modeUnlimitedBtn.classList.toggle('is-active', isUnlimitedActive && !game.isDoubleOrNothing);
     modeUnlimitedBtn.classList.toggle('is-double', game.isDoubleOrNothing);
     modeUnlimitedBtn.setAttribute('aria-pressed', String(isUnlimitedActive));
-    unlimitedLabelEl.textContent = game.isDoubleOrNothing ? '2\u00D7 Bonus' : 'Play Unlimited';
+    if (game.isDoubleOrNothing) {
+      unlimitedLabelEl.textContent = t('modeDouble');
+    } else {
+      unlimitedLabelEl.textContent = isNarrow ? t('modeUnlimitedShort') : t('modeUnlimited');
+    }
   }
 
   function renderRulesLadder() {
@@ -357,7 +548,7 @@
       const mult = getMultiplierForAttempt(r, game.hardMode);
       const row = document.createElement('div');
       row.className = 'ladder-row';
-      row.innerHTML = `<span>Row ${r}</span><strong>${mult}\u00D7</strong>`;
+      row.innerHTML = `<span>${t('ladderRow', { row: r })}</span><strong>${mult}\u00D7</strong>`;
       rulesLadderEl.appendChild(row);
     }
     hardModeToggle.checked = game.hardMode;
@@ -379,8 +570,8 @@
       || isRevealing;
     lengthPickerEl.classList.toggle('is-locked', lengthLocked);
     lengthPickerEl.title = game.mode === 'daily'
-      ? 'Daily mode is always 5 letters'
-      : (game.betLocked && game.status === 'playing' ? 'Finish this hand to change word length' : 'Choose word length (4, 5, or 6 letters)');
+      ? t('lettersTitleDaily')
+      : (game.betLocked && game.status === 'playing' ? t('lettersTitleLocked') : t('lettersTitleOpen'));
     lengthButtons.forEach((btn) => {
       const len = Number.parseInt(btn.dataset.length, 10);
       const active = len === game.wordLength;
@@ -427,7 +618,7 @@
     hintBtn.classList.toggle('hidden', !canHint);
     if (canHint) {
       const cost = game.getHintCost();
-      hintBtn.textContent = `Hint \u2212${formatNumber(cost)}`;
+      hintBtn.textContent = t('hintBtn', { cost: formatNumber(cost) });
       hintBtn.disabled = game.chips < cost;
     }
 
@@ -435,11 +626,11 @@
     reloadBtn.classList.toggle('hidden', !canReload);
 
     if (game.mode === 'daily' && game.status !== 'playing') {
-      newHandBtn.textContent = 'Play Unlimited';
+      newHandBtn.textContent = t('playUnlimitedBtn');
     } else if (game.isDoubleOrNothing && game.status === 'playing') {
-      newHandBtn.textContent = 'Fold Hand';
+      newHandBtn.textContent = t('foldHandBtn');
     } else {
-      newHandBtn.textContent = 'New Hand';
+      newHandBtn.textContent = t('newHandBtn');
     }
   }
 
@@ -458,7 +649,7 @@
 
       const rowMult = game.getRowMultiplier(r + 1);
       multEl.textContent = `${rowMult}\u00D7`;
-      multEl.title = `Win on row ${r + 1} for ${rowMult}\u00D7 payout`;
+      multEl.title = t('rowMultTitle', { row: r + 1, mult: rowMult });
 
       const guessEntry = game.guesses[r];
       const isActive = r === activeRow;
@@ -511,18 +702,23 @@
   }
 
   function renderAll(animateChips = false) {
+    applyStaticTranslations();
     renderHud(animateChips);
     renderBetControls();
     renderBoard();
     renderKeyboard();
     renderRulesLadder();
+    if (!calendarModal.classList.contains('hidden')) renderCalendar();
+    if (!statsModal.classList.contains('hidden')) renderStats();
+    if (!resultModal.classList.contains('hidden')) populateResultModal();
+    if (tourActive) renderTourStep();
   }
 
   function renderCalendar() {
     todayKey = Daily.formatDateKey(new Date());
     const todayParsed = Daily.parseDateKey(todayKey);
     const data = Daily.buildCalendarMonth(calYear, calMonthIndex, todayKey, game.dailyHistory);
-    calendarMonthLabelEl.textContent = data.label;
+    calendarMonthLabelEl.textContent = I18n.formatMonthLabel(currentLang, data.year, data.monthIndex);
 
     const atCurrentMonth = todayParsed
       && calYear === todayParsed.year
@@ -550,13 +746,13 @@
       }
       if (dayInfo.status === 'won') {
         btn.classList.add('is-won');
-        btn.setAttribute('aria-label', `${dayInfo.displayDate} Won`);
+        btn.setAttribute('aria-label', `${dayInfo.displayDate} ${t('calWon')}`);
         const dot = document.createElement('span');
         dot.className = 'cal-status-dot';
         btn.appendChild(dot);
       } else if (dayInfo.status === 'lost') {
         btn.classList.add('is-lost');
-        btn.setAttribute('aria-label', `${dayInfo.displayDate} Missed`);
+        btn.setAttribute('aria-label', `${dayInfo.displayDate} ${t('calLost')}`);
         const dot = document.createElement('span');
         dot.className = 'cal-status-dot';
         btn.appendChild(dot);
@@ -655,53 +851,86 @@
     }
   }
 
-  function openResultModal() {
+  function renderResultMeaning(word) {
+    if (currentLang !== 'vi' || !Meanings || typeof Meanings.getMeaning !== 'function') {
+      resultMeaningEl.classList.add('hidden');
+      resultMeaningEl.innerHTML = '';
+      return;
+    }
+    const info = Meanings.getMeaning(word);
+    if (!info) {
+      resultMeaningEl.classList.add('hidden');
+      resultMeaningEl.innerHTML = '';
+      return;
+    }
+    resultMeaningEl.innerHTML = '';
+    const posSpan = document.createElement('span');
+    posSpan.className = 'meaning-pos';
+    posSpan.textContent = info.posVi;
+    const textSpan = document.createElement('span');
+    textSpan.className = 'meaning-text';
+    textSpan.textContent = info.meaningVi;
+    resultMeaningEl.appendChild(posSpan);
+    resultMeaningEl.appendChild(textSpan);
+    resultMeaningEl.classList.remove('hidden');
+  }
+
+  function populateResultModal() {
     const isWin = game.status === 'won';
     resultCard.classList.toggle('is-loss', !isWin);
     renderResultWordTiles(game.answer);
+    renderResultMeaning(game.answer);
     resultBetEl.textContent = formatNumber(game.bet);
     resultBankrollEl.textContent = formatNumber(game.chips);
 
     if (isWin) {
       const mult = game.lastMultiplier;
       if (game.isDoubleOrNothing) {
-        resultBadgeEl.textContent = 'Double or Nothing';
-        resultTitleEl.textContent = 'Double Jackpot!';
+        resultBadgeEl.textContent = t('badgeDoubleWin');
+        resultTitleEl.textContent = t('titleDoubleWin');
       } else if (game.mode === 'daily') {
-        resultBadgeEl.textContent = `Daily Streak ${game.dailyStreak}`;
-        resultTitleEl.textContent = mult >= 5 ? 'Daily Jackpot!' : 'Daily Cleared!';
+        resultBadgeEl.textContent = t('badgeDailyStreak', { streak: game.dailyStreak });
+        resultTitleEl.textContent = mult >= 5 ? t('titleDailyJackpot') : t('titleDailyWin');
       } else {
-        resultBadgeEl.textContent = mult >= 5 ? 'Big payout' : (game.streak >= 2 ? `${game.streak} win streak` : 'Nice solve');
-        resultTitleEl.textContent = mult >= 5 ? 'Jackpot!' : 'You won!';
+        resultBadgeEl.textContent = mult >= 5
+          ? t('badgeBigWin')
+          : (game.streak >= 2 ? t('badgeWinStreak', { streak: game.streak }) : t('badgeNiceSolve'));
+        resultTitleEl.textContent = mult >= 5 ? t('titleJackpot') : t('titleWin');
       }
       resultMultiplierEl.textContent = `${mult}\u00D7`;
-      resultPayoutLabelEl.textContent = 'Payout';
+      resultPayoutLabelEl.textContent = t('resultPayoutLabel');
       resultPayoutEl.textContent = `+${formatNumber(game.lastPayout)}`;
     } else {
-      resultBadgeEl.textContent = game.mode === 'daily' ? 'Daily over' : (game.isDoubleOrNothing ? 'Double busted' : 'Round over');
-      resultTitleEl.textContent = game.isDoubleOrNothing ? 'House wins!' : 'So close!';
+      resultBadgeEl.textContent = game.mode === 'daily'
+        ? t('badgeDailyOver')
+        : (game.isDoubleOrNothing ? t('badgeDoubleBusted') : t('badgeRoundOver'));
+      resultTitleEl.textContent = game.isDoubleOrNothing ? t('titleHouseWins') : t('titleSoClose');
       resultMultiplierEl.textContent = '0\u00D7';
-      resultPayoutLabelEl.textContent = 'Result';
+      resultPayoutLabelEl.textContent = t('resultLossLabel');
       resultPayoutEl.textContent = `-${formatNumber(game.bet)}`;
     }
 
-    modalShareBtn.textContent = 'Share Result';
+    modalShareBtn.textContent = t('shareBtn');
     const canDouble = isWin && game.lastPayout > 0 && game.chips >= game.lastPayout;
     modalDoubleBtn.classList.toggle('hidden', !canDouble);
     if (canDouble) {
-      modalDoubleBtn.textContent = `Double or Nothing (Win ${formatNumber(game.lastPayout * 2)})`;
+      modalDoubleBtn.textContent = t('doubleBtn', { amount: formatNumber(game.lastPayout * 2) });
     }
 
+    modalReloadBtn.textContent = t('reloadModalBtn');
     const broke = game.chips === 0;
     modalReloadBtn.classList.toggle('hidden', !broke);
     if (broke) {
-      modalNextBtn.textContent = 'Play Unlimited (0 Chips)';
+      modalNextBtn.textContent = t('nextUnlimitedBroke');
     } else if (game.mode === 'daily') {
-      modalNextBtn.textContent = 'Play Unlimited';
+      modalNextBtn.textContent = t('playUnlimitedBtn');
     } else {
-      modalNextBtn.textContent = 'Deal Next Hand';
+      modalNextBtn.textContent = t('nextDealHand');
     }
+  }
 
+  function openResultModal() {
+    populateResultModal();
     resultModal.classList.remove('hidden');
   }
 
@@ -710,7 +939,9 @@
   }
 
   function openCalendarModal() {
-    const active = game.dailyDateKey ? Daily.parseDateKey(game.dailyDateKey) : Daily.parseDateKey(Daily.formatDateKey(new Date()));
+    const active = game.dailyDateKey
+      ? Daily.parseDateKey(game.dailyDateKey)
+      : Daily.parseDateKey(Daily.formatDateKey(new Date()));
     if (active) {
       calYear = active.year;
       calMonthIndex = active.monthIndex;
@@ -741,11 +972,101 @@
     rulesModal.classList.add('hidden');
   }
 
+  // 3-Step Interactive Spotlight Onboarding Tour
+  function positionSpotlight(instant = false) {
+    if (!tourActive) return;
+    const step = TOUR_STEPS[tourStepIndex];
+    const targetEl = document.querySelector(step.selector);
+    if (!targetEl) return;
+
+    if (instant) {
+      tourSpotlightEl.style.transition = 'none';
+      tourCardEl.style.transition = 'none';
+    }
+
+    const pad = 6;
+    const rect = targetEl.getBoundingClientRect();
+    const spotTop = Math.max(4, rect.top - pad);
+    const spotLeft = Math.max(4, rect.left - pad);
+    const spotWidth = Math.min(window.innerWidth - 8, rect.width + pad * 2);
+    const spotHeight = Math.min(window.innerHeight - 8, rect.height + pad * 2);
+
+    tourSpotlightEl.style.top = `${Math.round(spotTop)}px`;
+    tourSpotlightEl.style.left = `${Math.round(spotLeft)}px`;
+    tourSpotlightEl.style.width = `${Math.round(spotWidth)}px`;
+    tourSpotlightEl.style.height = `${Math.round(spotHeight)}px`;
+
+    const margin = 12;
+    const cardW = tourCardEl.offsetWidth || Math.min(344, window.innerWidth - margin * 2);
+    const cardH = tourCardEl.offsetHeight || 210;
+
+    const centerX = rect.left + rect.width / 2;
+    const left = Math.max(margin, Math.min(window.innerWidth - cardW - margin, centerX - cardW / 2));
+
+    const spaceBelow = window.innerHeight - (spotTop + spotHeight) - margin;
+    const spaceAbove = spotTop - margin;
+    let top;
+    if (spaceBelow >= cardH + 10) {
+      top = spotTop + spotHeight + 12;
+    } else if (spaceAbove >= cardH + 10) {
+      top = spotTop - cardH - 12;
+    } else {
+      // Dock cleanly near bottom if target fills center (e.g., #board on mobile)
+      top = Math.max(margin, window.innerHeight - cardH - margin);
+    }
+
+    tourCardEl.style.left = `${Math.round(left)}px`;
+    tourCardEl.style.top = `${Math.round(top)}px`;
+
+    if (instant) {
+      void tourCardEl.offsetWidth;
+      tourSpotlightEl.style.transition = '';
+      tourCardEl.style.transition = '';
+    }
+  }
+
+  function renderTourStep(instant = false) {
+    const step = TOUR_STEPS[tourStepIndex];
+    tourStepBadgeEl.textContent = t('tourStep', { step: tourStepIndex + 1, total: TOUR_STEPS.length });
+    tourTitleEl.textContent = t(step.titleKey);
+    tourDescEl.textContent = t(step.descKey);
+    tourDemoEl.classList.toggle('hidden', !step.showDemo);
+    tourPrevBtn.classList.toggle('hidden', tourStepIndex === 0);
+    tourNextBtn.textContent = tourStepIndex === TOUR_STEPS.length - 1 ? t('tourDone') : t('tourNext');
+
+    positionSpotlight(instant);
+  }
+
+  function openTour(startStep = 0) {
+    closeCalendarModal();
+    closeStatsModal();
+    closeRulesModal();
+    tourStepIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, startStep));
+    tourActive = true;
+    tourOverlay.classList.remove('hidden');
+    renderTourStep(true);
+  }
+
+  function closeTour(markSeen = true) {
+    tourActive = false;
+    tourOverlay.classList.add('hidden');
+    if (markSeen) markOnboarded();
+  }
+
   function renderSoundToggle() {
     const muted = Sound.isMuted();
+    const label = muted ? t('unmuteTitle') : t('muteTitle');
     soundToggleBtn.setAttribute('aria-pressed', String(muted));
-    soundToggleBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    soundToggleBtn.setAttribute('aria-label', label);
+    soundToggleBtn.title = label;
     soundIconEl.innerHTML = muted ? SPEAKER_OFF_SVG : SPEAKER_ON_SVG;
+  }
+
+  function toggleLanguage() {
+    currentLang = currentLang === 'vi' ? 'en' : 'vi';
+    saveLang(currentLang);
+    Sound.playChip();
+    renderAll(false);
   }
 
   function selectDailyDate(dateKey) {
@@ -759,9 +1080,12 @@
     renderAll(false);
     const display = Daily.formatDisplayDate(dateKey);
     if (res.completed) {
-      showToast(`Daily ${display} completed (${res.status === 'won' ? 'Won' : 'Missed'})`, false, 1800);
+      showToast(t('toastDailyCompleted', {
+        date: display,
+        status: res.status === 'won' ? t('calWon') : t('calLost'),
+      }), false, 1800);
     } else {
-      showToast(`Daily · ${display}`, false, 1400);
+      showToast(t('toastDailySelected', { date: display }), false, 1400);
     }
   }
 
@@ -775,9 +1099,9 @@
     Sound.playChip();
     renderAll(false);
     if (forfeited) {
-      showToast(forfeitMsg || 'New hand dealt — prior bet forfeited', false, 1900);
+      showToast(forfeitMsg || t('toastForfeited'), false, 1900);
     } else {
-      showToast('Unlimited mode · New hand dealt', false, 1300);
+      showToast(t('toastUnlimitedNew'), false, 1300);
     }
   }
 
@@ -786,14 +1110,14 @@
     const res = game.startDoubleOrNothing();
     if (!res.ok) {
       Sound.playError();
-      showToast('Not enough chips to double', true);
+      showToast(t('toastDoubleNoChips'), true);
       return;
     }
     closeResultModal();
     saveState();
     Sound.playChip();
     renderAll(false);
-    showToast(`Double or Nothing! Stake: ${formatNumber(res.bet)}`, false, 1800);
+    showToast(t('toastDoubleStart', { bet: formatNumber(res.bet) }), false, 1800);
   }
 
   function handleUseHint() {
@@ -802,11 +1126,11 @@
     if (!res.ok) {
       Sound.playError();
       if (res.error === 'NO_CHIPS') {
-        showToast(`Need ${formatNumber(res.cost)} chips for a hint`, true);
+        showToast(t('toastNeedHintChips', { cost: formatNumber(res.cost) }), true);
       } else if (res.error === 'HINT_USED') {
-        showToast('Hint already used this hand', true);
+        showToast(t('toastHintUsed'), true);
       } else if (res.error === 'NO_HINTS_LEFT') {
-        showToast('No wrong letters left to eliminate', true);
+        showToast(t('toastNoHintsLeft'), true);
       }
       return;
     }
@@ -815,7 +1139,7 @@
     renderHud(false);
     renderBetControls();
     renderKeyboard();
-    showToast(`Removed: ${res.eliminated.join(', ')}`, false, 2100);
+    showToast(t('toastHintRemoved', { letters: res.eliminated.join(', ') }), false, 2100);
   }
 
   async function handleShareResult() {
@@ -860,13 +1184,13 @@
     }
 
     if (copied) {
-      modalShareBtn.textContent = 'Copied!';
-      showToast('Result copied to clipboard', false, 1600);
+      modalShareBtn.textContent = t('copiedBtn');
+      showToast(t('toastCopied'), false, 1600);
       window.setTimeout(() => {
-        if (modalShareBtn.isConnected) modalShareBtn.textContent = 'Share Result';
+        if (modalShareBtn.isConnected) modalShareBtn.textContent = t('shareBtn');
       }, 1800);
     } else {
-      showToast('Copy unavailable in this browser', true);
+      showToast(t('toastCopyFailed'), true);
     }
   }
 
@@ -880,11 +1204,11 @@
     if (!result.ok) {
       Sound.playError();
       if (result.error === 'BET_LOCKED') {
-        showToast('Bet is locked for this hand', true);
+        showToast(t('toastBetIsLocked'), true);
       } else if (result.error === 'NO_CHIPS') {
-        showToast('Out of chips — Reload +500', true);
+        showToast(t('toastNoChips'), true);
       } else {
-        showToast('Not enough chips for that bet', true);
+        showToast(t('toastNotEnoughChipsBet'), true);
       }
       return;
     }
@@ -973,27 +1297,30 @@
       Sound.playError();
       shakeRow(rowIndex);
       if (outcome.error === 'TOO_SHORT') {
-        showToast('Not enough letters', true);
+        showToast(t('toastTooShort'), true);
       } else if (outcome.error === 'INVALID_WORD') {
-        showToast('Not in word list', true);
+        showToast(t('toastInvalidWord'), true);
       } else if (outcome.error === 'HARD_MODE_REQUIRED') {
-        showToast(outcome.message || 'Use revealed hints (Hard Mode)', true, 2000);
+        const msg = outcome.kind === 'position'
+          ? t('toastHardPosition', { position: outcome.position, letter: outcome.letter })
+          : t('toastHardInclude', { letter: outcome.letter });
+        showToast(msg, true, 2100);
       } else if (outcome.error === 'NO_CHIPS') {
-        showToast('Out of chips — Reload +500', true);
+        showToast(t('toastNoChips'), true);
       }
       return;
     }
 
     if (!wasLocked && outcome.betLocked) {
       renderHud(false);
-      showToast(`Bet locked: ${formatNumber(game.bet)} chips`, false, 1500);
+      showToast(t('toastBetLocked', { bet: formatNumber(game.bet) }), false, 1500);
     }
     saveState();
     revealGuessRow(rowIndex, outcome.word, outcome.evaluation, outcome);
   }
 
   function handleVirtualKey(key) {
-    if (isRevealing || isAnyModalOpen()) return;
+    if (isRevealing || isAnyBlockingModalOpen()) return;
 
     if (!resultModal.classList.contains('hidden')) {
       if (key === 'ENTER') {
@@ -1028,7 +1355,7 @@
     const res = game.reloadChips();
     if (!res.ok) {
       Sound.playError();
-      showToast('Reload available only at 0 chips', true);
+      showToast(t('toastReloadOnlyZero'), true);
       return;
     }
     closeResultModal();
@@ -1038,14 +1365,14 @@
     saveState();
     Sound.playWin(1);
     renderAll(true);
-    showToast('Reloaded +500 chips!', false, 1600);
+    showToast(t('toastReloaded'), false, 1600);
   }
 
   function handleSelectLength(len) {
     if (isRevealing) return;
     if (game.mode === 'daily') {
       Sound.playError();
-      showToast('Daily mode is always 5 letters', true);
+      showToast(t('toastDailyLockedLen'), true);
       return;
     }
     if (len === game.wordLength) return;
@@ -1053,7 +1380,7 @@
     if (!res.ok) {
       Sound.playError();
       if (res.error === 'BET_LOCKED') {
-        showToast('Finish this hand to change word length', true);
+        showToast(t('toastFinishToChangeLen'), true);
       }
       return;
     }
@@ -1061,10 +1388,15 @@
     saveState();
     Sound.playChip();
     renderAll(false);
-    showToast(`${len}-letter Unlimited mode`, false, 1400);
+    showToast(t('toastSwitchedLen', { len }), false, 1400);
   }
 
   function bindEvents() {
+    langToggleBtn.addEventListener('click', () => {
+      langToggleBtn.blur();
+      toggleLanguage();
+    });
+
     lengthButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         btn.blur();
@@ -1082,12 +1414,13 @@
       if (game.mode === 'daily' || game.status !== 'playing') {
         switchToUnlimited();
       } else {
-        showToast('Already in Unlimited mode', false, 1200);
+        showToast(t('toastAlreadyUnlimited'), false, 1200);
       }
     });
 
     window.addEventListener('resize', () => {
       renderHud(false);
+      if (tourActive) positionSpotlight(true);
     });
 
     calendarCloseBtn.addEventListener('click', () => {
@@ -1180,7 +1513,7 @@
       if (!res.ok) {
         hardModeToggle.checked = game.hardMode;
         Sound.playError();
-        showToast('Finish this hand before changing Hard Mode', true);
+        showToast(t('toastFinishHard'), true);
         return;
       }
       saveState();
@@ -1188,7 +1521,7 @@
       renderBetControls();
       renderBoard();
       renderRulesLadder();
-      showToast(game.hardMode ? 'Hard Mode ON (+0.5\u00D7 bonus)' : 'Hard Mode OFF', false, 1500);
+      showToast(game.hardMode ? t('toastHardOn') : t('toastHardOff'), false, 1500);
     });
 
     soundToggleBtn.addEventListener('click', () => {
@@ -1210,6 +1543,38 @@
       closeRulesModal();
     });
 
+    replayTourBtn.addEventListener('click', () => {
+      replayTourBtn.blur();
+      openTour(0);
+    });
+
+    tourSkipBtn.addEventListener('click', () => {
+      tourSkipBtn.blur();
+      closeTour(true);
+    });
+
+    tourPrevBtn.addEventListener('click', () => {
+      tourPrevBtn.blur();
+      if (tourStepIndex > 0) {
+        tourStepIndex -= 1;
+        renderTourStep();
+      }
+    });
+
+    tourNextBtn.addEventListener('click', () => {
+      tourNextBtn.blur();
+      if (tourStepIndex < TOUR_STEPS.length - 1) {
+        tourStepIndex += 1;
+        renderTourStep();
+      } else {
+        closeTour(true);
+      }
+    });
+
+    tourOverlay.addEventListener('click', (e) => {
+      if (e.target === tourOverlay) closeTour(true);
+    });
+
     [calendarModal, statsModal, rulesModal, resultModal].forEach((modal) => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.classList.add('hidden');
@@ -1219,6 +1584,26 @@
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
+      if (tourActive) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeTour(true);
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (tourStepIndex < TOUR_STEPS.length - 1) {
+            tourStepIndex += 1;
+            renderTourStep();
+          } else {
+            closeTour(true);
+          }
+        } else if (e.key === 'ArrowLeft' && tourStepIndex > 0) {
+          e.preventDefault();
+          tourStepIndex -= 1;
+          renderTourStep();
+        }
+        return;
+      }
+
       if (e.key === 'Escape') {
         if (!calendarModal.classList.contains('hidden')) return closeCalendarModal();
         if (!statsModal.classList.contains('hidden')) return closeStatsModal();
@@ -1227,7 +1612,7 @@
         return;
       }
 
-      if (isAnyModalOpen()) return;
+      if (isAnyBlockingModalOpen()) return;
 
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -1252,6 +1637,7 @@
   }
 
   function init() {
+    currentLang = loadLang();
     const profile = loadProfile();
     const meta = loadMeta();
     Sound.setMuted(loadMute());
@@ -1271,11 +1657,12 @@
     buildBoard();
     buildKeyboard();
     bindEvents();
-    renderSoundToggle();
     renderAll(false);
 
-    if (dailyAlreadyDone) {
-      showToast(`Today's Daily done — playing Unlimited`, false, 2000);
+    if (!hasCompletedOnboarding()) {
+      window.setTimeout(() => openTour(0), 180);
+    } else if (dailyAlreadyDone) {
+      showToast(t('toastDailyDoneAuto'), false, 2000);
     }
   }
 
